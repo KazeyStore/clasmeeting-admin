@@ -22,8 +22,6 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-ra
 .primary{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(100deg,#1768e8,#7650df);color:white;font-weight:bold;margin-top:20px}
 .primary:disabled{opacity:.6}
 .message{font-size:12px;color:#c03939;margin-top:12px}
-
-/* WELCOME */
 #welcomeScreen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:white;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#245cb1 0,transparent 40%),linear-gradient(135deg,#09132e,#142d5d,#30236f)}
 .welcome-content{position:relative;z-index:2;max-width:480px}
 .welcome-logo{width:95px;height:95px;margin:0 auto 27px;display:grid;place-items:center;border-radius:28px;font-size:34px;font-weight:1000;background:linear-gradient(135deg,#258bff,#8b57f3);box-shadow:0 0 45px #48aaff80;animation:logoIn .8s both}
@@ -40,8 +38,6 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-ra
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes progress{to{width:100%}}
 @keyframes float{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-25px);opacity:1}}
-
-/* LAYOUT */
 #app{display:none}
 .sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:#101a38;color:white;padding:23px 16px;overflow-y:auto;z-index:10}
 .brand{font-size:17px;font-weight:900;padding:7px 10px 28px}
@@ -99,6 +95,7 @@ th{color:#71809a;background:#f8faff}
 .modal-actions button{padding:11px 14px;border:0;border-radius:9px;font-size:12px;font-weight:bold}
 .save-btn{background:#1768e8;color:white}
 .cancel-btn{background:#edf0f6;color:#45536d}
+.danger-btn{background:#ffe5e8;color:#bd3341;border:0;border-radius:8px;padding:11px 14px;font-size:11px;font-weight:bold}
 .search-box{margin-top:15px}
 .filter-row{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-top:12px}
 .announcement-form{display:grid;gap:12px;margin-top:18px}
@@ -107,9 +104,6 @@ th{color:#71809a;background:#f8faff}
 .announcement-card h4{margin:0 0 8px;font-size:15px}
 .announcement-card p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
-.danger-btn{background:#ffe5e8;color:#bd3341;border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold}
-
-/* KARTU PENDAFTAR HP */
 @media(max-width:650px){
  #page-pendaftar .table-wrap{overflow:visible}
  #page-pendaftar table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 12px}
@@ -227,19 +221,14 @@ th{color:#71809a;background:#f8faff}
    <div class="panel">
     <div class="panel-head"><h3>Data Pendaftar</h3><button class="refresh" id="refreshRegistrations">↻ Muat ulang</button></div>
     <p style="font-size:12px;color:#8490a6">Kelola data peserta dan periksa detail setiap pendaftaran.</p>
-    <div class="search-box">
-     <input id="searchRegistration" placeholder="Cari nama, tim, lomba, atau kode pendaftaran...">
-    </div>
+    <div class="search-box"><input id="searchRegistration" placeholder="Cari nama, tim, lomba, atau kode pendaftaran..."></div>
     <div class="filter-row">
      <select id="statusFilter">
-      <option value="">Semua status</option>
-      <option value="Menunggu">Menunggu</option>
-      <option value="Diterima">Diterima</option>
-      <option value="Ditolak">Ditolak</option>
+      <option value="">Semua status</option><option value="Menunggu">Menunggu</option>
+      <option value="Diterima">Diterima</option><option value="Ditolak">Ditolak</option>
      </select>
      <select id="competitionFilter">
-      <option value="">Semua lomba</option>
-      <option>Free Fire</option><option>Mobile Legend</option>
+      <option value="">Semua lomba</option><option>Free Fire</option><option>Mobile Legend</option>
       <option>Efootball</option><option>Futsal</option><option>Design Poster</option>
      </select>
     </div>
@@ -469,6 +458,7 @@ async function openDetail(id){
   </div>
   <div class="modal-actions">
    <button class="save-btn" onclick="saveRegistrationStatus()">Simpan Status</button>
+   <button class="danger-btn" onclick="deleteRegistration()">HAPUS PENDAFTARAN</button>
    <button class="cancel-btn" onclick="closeDetail()">Tutup</button>
   </div>`;
 }
@@ -478,6 +468,7 @@ function closeDetail(){
 }
 $("closeDetail").addEventListener("click",closeDetail);
 $("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetail()});
+
 async function saveRegistrationStatus(){
  if(!selectedRegistration)return;
  const newStatus=$("newStatus").value;
@@ -493,6 +484,41 @@ async function saveRegistrationStatus(){
  closeDetail();
  await loadRegistrations();
  await loadDashboard();
+}
+
+/* HAPUS PENDAFTARAN */
+async function deleteRegistration(){
+ if(!selectedRegistration)return;
+
+ const kode=selectedRegistration.kode_pendaftaran||selectedRegistration.nama;
+ const yakin=confirm(
+  "PERINGATAN!\n\nYakin ingin menghapus pendaftaran "+kode+
+  "?\n\nData anggota tim juga akan ikut dihapus. Tindakan ini tidak dapat dibatalkan."
+ );
+
+ if(!yakin)return;
+
+ const button=document.querySelector("#detailContent .danger-btn");
+ if(button){button.disabled=true;button.textContent="MENGHAPUS...";}
+
+ try{
+  const {data,error}=await db.rpc("admin_delete_registration",{
+   p_id:selectedRegistration.id
+  });
+
+  if(error)throw error;
+  if(data&&data.berhasil===false)throw new Error(data.pesan||"Penghapusan gagal.");
+
+  alert("Pendaftaran "+kode+" berhasil dihapus.");
+  closeDetail();
+  await loadRegistrations();
+  await loadDashboard();
+  await loadNotifications();
+ }catch(error){
+  console.error(error);
+  alert("Gagal menghapus pendaftaran: "+error.message);
+  if(button){button.disabled=false;button.textContent="HAPUS PENDAFTARAN";}
+ }
 }
 
 /* NOTIFIKASI */
