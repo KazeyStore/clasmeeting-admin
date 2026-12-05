@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Meeting Admin 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4fa;color:#17233f}
+button,input{font:inherit}
+.hidden{display:none!important}
+
+/* LOGIN */
+.login-wrap{
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(circle at 15% 15%,#2455a5,transparent 35%),
+ linear-gradient(135deg,#0b1430,#142d5d);
+}
+.login-card{
+ background:white;width:100%;max-width:390px;padding:30px;
+ border-radius:22px;box-shadow:0 20px 60px #0004;
+}
+.logo{
+ width:58px;height:58px;border-radius:17px;
+ background:linear-gradient(135deg,#1768e8,#8050df);
+ display:grid;place-items:center;color:white;
+ font-size:23px;font-weight:900;margin-bottom:20px;
+}
+.login-card h1{font-size:24px;margin:0 0 7px}
+.sub{font-size:12px;color:#8490a6;margin-bottom:25px}
+label{display:block;font-size:12px;font-weight:bold;margin:15px 0 7px}
+input{
+ width:100%;padding:13px;border:1px solid #dce4f0;
+ border-radius:10px;background:#fafcff;
+}
+.primary{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ background:linear-gradient(100deg,#1768e8,#7650df);
+ color:white;font-weight:bold;margin-top:20px;cursor:pointer;
+}
+.message{font-size:12px;color:#c03939;margin-top:12px}
+
+/* WELCOME ANIMATION */
+#welcomeScreen{
+ position:fixed;inset:0;z-index:100;
+ display:grid;place-items:center;overflow:hidden;
+ color:white;text-align:center;padding:20px;
+ background:
+ radial-gradient(circle at 50% 40%,#245cb1 0,transparent 40%),
+ linear-gradient(135deg,#09132e,#142d5d,#30236f);
+}
+.welcome-content{position:relative;z-index:2;max-width:480px}
+.welcome-logo{
+ width:95px;height:95px;margin:0 auto 27px;
+ display:grid;place-items:center;border-radius:28px;
+ font-size:34px;font-weight:1000;
+ background:linear-gradient(135deg,#258bff,#8b57f3);
+ box-shadow:0 0 45px #48aaff80;
+ animation:logoIn .8s cubic-bezier(.2,1.5,.5,1) both;
+}
+.welcome-title{
+ font-size:clamp(30px,8vw,46px);font-weight:1000;
+ letter-spacing:1px;margin:0;
+ animation:fadeUp .8s .4s both;
+}
+.welcome-title span{color:#54ddff}
+.welcome-sub{
+ color:#d1e5ff;font-size:13px;line-height:1.7;
+ margin-top:13px;animation:fadeUp .8s .8s both;
+}
+.welcome-hand{
+ font-size:38px;margin:18px 0 10px;
+ animation:wave 1s 1.1s ease-in-out both;
+}
+.welcome-loading{
+ color:#a9d8ff;font-size:11px;letter-spacing:2px;
+ margin-top:24px;animation:fadeUp .8s 1.3s both;
+}
+.progress{
+ width:210px;height:5px;background:#ffffff24;
+ border-radius:10px;margin:13px auto;overflow:hidden;
+}
+.progress span{
+ display:block;height:100%;width:0;
+ background:#55ddff;border-radius:10px;
+ animation:progress 2.5s 1.3s forwards;
+}
+.spark{
+ position:absolute;width:7px;height:7px;border-radius:50%;
+ background:#8ceaff;box-shadow:0 0 18px #8ceaff;
+ animation:float 3s infinite ease-in-out;
+}
+.s1{left:15%;top:25%}.s2{right:17%;top:30%;animation-delay:.7s}
+.s3{left:25%;bottom:22%;animation-delay:1.2s}
+.s4{right:23%;bottom:20%;animation-delay:.4s}
+@keyframes logoIn{
+ from{opacity:0;transform:scale(.2) rotate(-25deg)}
+ to{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes wave{
+ 0%{transform:scale(.5) rotate(-15deg);opacity:0}
+ 60%{transform:scale(1.2) rotate(10deg);opacity:1}
+ 100%{transform:scale(1) rotate(0)}
+}
+@keyframes progress{to{width:100%}}
+@keyframes float{
+ 0%,100%{transform:translateY(0);opacity:.3}
+ 50%{transform:translateY(-25px);opacity:1}
+}
+
+/* DASHBOARD */
+#app{display:none}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:235px;
+ background:#101a38;color:white;padding:23px 16px;
+}
+.brand{font-size:17px;font-weight:900;padding:7px 10px 28px}
+.brand span{color:#52d8ff}
+.nav-label{font-size:10px;color:#8495b8;letter-spacing:2px;padding:12px 10px}
+.nav{
+ display:block;width:100%;padding:13px 12px;margin:4px 0;
+ text-align:left;border-radius:9px;background:transparent;
+ color:#d6e0f3;font-size:13px;cursor:pointer;border:0;
+}
+.nav.active,.nav:hover{background:#1c3769;color:white}
+.main{margin-left:235px;padding:25px;max-width:1400px}
+.topbar{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:27px;
+}
+.topbar h1{font-size:22px;margin:0}
+.topbar p{font-size:12px;color:#8490a6;margin:6px 0 0}
+.actions{display:flex;align-items:center;gap:12px}
+.bell{
+ position:relative;background:white;border:1px solid #e3e9f3;
+ border-radius:12px;padding:11px 14px;font-size:20px;cursor:pointer;
+}
+.badge{
+ position:absolute;right:-6px;top:-7px;background:#e53950;
+ color:white;border-radius:20px;min-width:20px;height:20px;
+ font-size:11px;display:grid;place-items:center;padding:0 5px;font-weight:bold;
+}
+.logout{
+ background:#fff0f0;color:#bd3341;padding:11px 14px;
+ border-radius:10px;font-size:12px;font-weight:bold;cursor:pointer;
+}
+.welcome-banner{
+ background:linear-gradient(110deg,#12316d,#1768e8,#7450d9);
+ color:white;padding:25px;border-radius:17px;margin-bottom:20px;
+}
+.welcome-banner small{color:#c4dcff;letter-spacing:2px;font-size:10px}
+.welcome-banner h2{margin:10px 0 5px;font-size:24px}
+.welcome-banner p{margin:0;color:#dceaff;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{
+ background:white;padding:19px;border-radius:15px;
+ border:1px solid #e8edf5;
+}
+.stat small{font-size:11px;color:#8490a6}
+.stat strong{display:block;font-size:28px;margin-top:10px;color:#172b50}
+.panel{
+ background:white;border:1px solid #e8edf5;
+ border-radius:15px;padding:19px;margin-top:20px;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel h3{margin:0;font-size:16px}
+.refresh{
+ background:#eaf2ff;color:#1768e8;padding:9px 12px;
+ border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;border:0;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:15px;font-size:12px;min-width:520px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f6}
+th{color:#71809a;background:#f8faff}
+.status{padding:5px 9px;border-radius:20px;background:#fff3d7;color:#986400;font-size:10px}
+.status.ok{background:#dcf8e9;color:#16834e}
+.notice-item{padding:13px 0;border-bottom:1px solid #edf0f6;font-size:12px}
+.notice-item small{display:block;color:#8490a6;margin-top:5px}
+.notice-item.unread{font-weight:bold}
+.empty{font-size:12px;color:#8490a6;padding:20px 0}
+#notificationPanel{
+ display:none;position:absolute;right:25px;top:75px;
+ width:min(360px,calc(100vw - 30px));background:white;
+ padding:17px;border:1px solid #e5eaf2;border-radius:15px;
+ box-shadow:0 12px 35px #17233f25;z-index:30;
+}
+#notificationPanel h3{margin:0 0 12px;font-size:15px}
+.page{display:none}
+.page.active{display:block}
+@media(max-width:850px){
+ .sidebar{width:65px;padding:18px 8px}
+ .brand{font-size:0;text-align:center;padding:8px 0 25px}
+ .brand:first-letter{font-size:22px}
+ .nav-label{display:none}
+ .nav{text-align:center;padding:14px 3px;font-size:0}
+ .nav .ico{font-size:19px}
+ .main{margin-left:65px;padding:17px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .main{padding:13px}
+ .topbar h1{font-size:18px}
+ .welcome-banner{padding:19px}
+ .welcome-banner h2{font-size:20px}
+ .stat{padding:14px}
+ .stat strong{font-size:23px}
+ .logout{padding:10px;font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section class="login-wrap" id="loginScreen">
+ <div class="login-card">
+  <div class="logo">CM</div>
+  <h1>Admin Panel</h1>
+  <div class="sub">CLASS MEETING 2026 · PANITIA</div>
+  <form id="loginForm">
+   <label>Email Admin</label>
+   <input id="email" type="email" required placeholder="Masukkan email admin">
+   <label>Password</label>
+   <input id="password" type="password" required placeholder="Masukkan password">
+   <button class="primary" id="loginButton">MASUK KE DASHBOARD →</button>
+  </form>
+  <div class="message" id="loginMessage"></div>
+ </div>
+</section>
+
+<!-- WELCOME -->
+<section id="welcomeScreen" class="hidden">
+ <div class="spark s1"></div><div class="spark s2"></div>
+ <div class="spark s3"></div><div class="spark s4"></div>
+ <div class="welcome-content">
+  <div class="welcome-logo">CM</div>
+  <h1 class="welcome-title">SELAMAT <span>DATANG!</span></h1>
+  <div class="welcome-sub">
+   ADMIN CLASS MEETING 2026<br>
+   Senang melihat Anda kembali!
+  </div>
+  <div class="welcome-hand">🤝</div>
+  <div class="welcome-loading">SEDANG MENYAMBUT ANDA...</div>
+  <div class="progress"><span></span></div>
+ </div>
+</section>
+
+<!-- ADMIN APP -->
+<section id="app">
+ <aside class="sidebar">
+  <div class="brand">CM <span>ADMIN</span></div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+  <button class="nav" data-page="pendaftar"><span class="ico">☷</span> Data Pendaftar</button>
+  <button class="nav" data-page="kuota"><span class="ico">◈</span> Pengaturan Kuota</button>
+  <button class="nav" data-page="pengumuman"><span class="ico">✉</span> Pengumuman</button>
+  <div class="nav-label">LAINNYA</div>
+  <button class="nav" data-page="riwayat"><span class="ico">◷</span> Riwayat Aktivitas</button>
+ </aside>
+
+ <main class="main">
+  <div class="topbar">
+   <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p>Class Meeting 2026 · Panel Pengelola</p>
+   </div>
+   <div class="actions">
+    <button class="bell" id="bellButton" aria-label="Notifikasi">
+     ♧<span class="badge" id="notifBadge">0</span>
+    </button>
+    <button class="logout" id="logoutButton">KELUAR</button>
+   </div>
+  </div>
+
+  <div id="notificationPanel">
+   <div class="panel-head">
+    <h3>Notifikasi Pendaftaran</h3>
+    <button class="refresh" id="refreshNotif">Muat ulang</button>
+   </div>
+   <div id="notificationList"><div class="empty">Memuat notifikasi...</div></div>
+  </div>
+
+  <section class="page active" id="page-dashboard">
+   <div class="welcome-banner">
+    <small>SPORT & ESPORTS FESTIVAL</small>
+    <h2>Selamat bertugas, Admin! 👋</h2>
+    <p>Pantau seluruh kegiatan pendaftaran Class Meeting 2026.</p>
+   </div>
+
+   <div class="stats">
+    <div class="stat"><small>Total Pendaftar</small><strong id="totalPendaftar">-</strong></div>
+    <div class="stat"><small>Pendaftaran Menunggu</small><strong id="totalMenunggu">-</strong></div>
+    <div class="stat"><small>Total Tim</small><strong id="totalTim">-</strong></div>
+    <div class="stat"><small>Notifikasi Baru</small><strong id="totalNotif">-</strong></div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Pendaftaran Terbaru</h3>
+     <button class="refresh" id="refreshDashboard">↻ Muat ulang</button>
+    </div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>Nama</th><th>Lomba</th><th>Status</th><th>Tanggal</th></tr></thead>
+      <tbody id="recentRows"><tr><td colspan="4">Memuat data...</td></tr></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="page-pendaftar">
+   <div class="panel">
+    <h3>Data Pendaftar</h3>
+    <p>Daftar pendaftaran yang masuk ke sistem.</p>
+    <input id="searchRegistration" placeholder="Cari nama, tim, atau lomba...">
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>Nama / Kapten</th><th>Tim</th><th>Lomba</th><th>Status</th></tr></thead>
+      <tbody id="registrationRows"></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="page-kuota">
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Pengaturan Kuota Lomba</h3>
+     <button class="refresh" id="refreshQuota">Muat ulang</button>
+    </div>
+    <div id="quotaList" class="empty">Memuat kuota...</div>
+   </div>
+  </section>
+
+  <section class="page" id="page-pengumuman">
+   <div class="panel">
+    <h3>Pengumuman</h3>
+    <p>Fitur pengumuman peserta akan kita bangun pada tahap berikutnya.</p>
+   </div>
+  </section>
+
+  <section class="page" id="page-riwayat">
+   <div class="panel">
+    <h3>Riwayat Aktivitas Admin</h3>
+    <div id="activityList" class="empty">Memuat riwayat...</div>
+   </div>
+  </section>
+ </main>
+</section>
+
+<script>
+const SUPABASE_URL = "https://vgvqunaouxvconyjprez.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NwYxCjAPQ4rTAFTR9f6ySA_37daTuUt";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let registrations = [];
+let currentUser = null;
+let welcomeTimer = null;
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showLogin(message=""){
+ $("loginScreen").classList.remove("hidden");
+ $("welcomeScreen").classList.add("hidden");
+ $("app").style.display="none";
+ $("loginMessage").textContent=message;
+}
+
+async function verifyAdmin(user){
+ const {data,error}=await db.from("admins")
+  .select("user_id,nama").eq("user_id",user.id).maybeSingle();
+ if(error) throw error;
+ if(!data) throw new Error("Akun ini belum terdaftar sebagai admin.");
+ return data;
+}
+
+function showWelcome(){
+ $("loginScreen").classList.add("hidden");
+ $("app").style.display="none";
+ $("welcomeScreen").classList.remove("hidden");
+
+ clearTimeout(welcomeTimer);
+ welcomeTimer=setTimeout(async()=>{
+  $("welcomeScreen").classList.add("hidden");
+  $("app").style.display="block";
+  await loadDashboard();
+  await loadNotifications();
+ },3000);
+}
+
+function showDashboardDirect(){
+ $("loginScreen").classList.add("hidden");
+ $("welcomeScreen").classList.add("hidden");
+ $("app").style.display="block";
+ loadDashboard();
+ loadNotifications();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginButton");
+ btn.disabled=true;
+ btn.textContent="MEMERIKSA AKUN...";
+ $("loginMessage").textContent="";
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error) throw error;
+
+  currentUser=data.user;
+  await verifyAdmin(currentUser);
+  showWelcome();
+ }catch(error){
+  await db.auth.signOut();
+  showLogin(error.message || "Login gagal.");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="MASUK KE DASHBOARD →";
+ }
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+ clearTimeout(welcomeTimer);
+ await db.auth.signOut();
+ currentUser=null;
+ showLogin("Anda sudah keluar dari akun.");
+});
+
+async function loadDashboard(){
+ try{
+  const [all,pending,teams,recent]=await Promise.all([
+   db.from("pendaftaran").select("id",{count:"exact",head:true}),
+   db.from("pendaftaran").select("id",{count:"exact",head:true}).eq("status","Menunggu"),
+   db.from("pendaftaran").select("id",{count:"exact",head:true}).not("nama_tim","is",null),
+   db.from("pendaftaran").select("id,nama,nama_tim,lomba,status,created_at").order("created_at",{ascending:false}).limit(8)
+  ]);
+
+  if(all.error) throw all.error;
+  if(pending.error) throw pending.error;
+  if(teams.error) throw teams.error;
+  if(recent.error) throw recent.error;
+
+  $("totalPendaftar").textContent=all.count ?? 0;
+  $("totalMenunggu").textContent=pending.count ?? 0;
+  $("totalTim").textContent=teams.count ?? 0;
+
+  const rows=recent.data || [];
+  $("recentRows").innerHTML=rows.length ? rows.map(r=>`
+   <tr>
+    <td>${safe(r.nama)}</td>
+    <td>${safe(r.lomba)}</td>
+    <td><span class="status ${r.status==="Diterima"?"ok":""}">${safe(r.status)}</span></td>
+    <td>${new Date(r.created_at).toLocaleDateString("id-ID")}</td>
+   </tr>`).join("") : '<tr><td colspan="4">Belum ada pendaftaran.</td></tr>';
+
+  registrations=(await db.from("pendaftaran")
+   .select("id,nama,nama_tim,lomba,status,created_at")
+   .order("created_at",{ascending:false})).data || [];
+
+  renderRegistrations();
+ }catch(error){
+  console.error(error);
+  $("recentRows").innerHTML='<tr><td colspan="4">Gagal memuat data. Periksa koneksi dan izin database.</td></tr>';
+ }
+}
+
+function renderRegistrations(){
+ const q=$("searchRegistration").value.toLowerCase();
+ const filtered=registrations.filter(r=>
+  [r.nama,r.nama_tim,r.lomba,r.status].some(v=>String(v||"").toLowerCase().includes(q))
+ );
+ $("registrationRows").innerHTML=filtered.length?filtered.map(r=>`
+  <tr>
+   <td>${safe(r.nama)}</td><td>${safe(r.nama_tim||"-")}</td>
+   <td>${safe(r.lomba)}</td><td><span class="status ${r.status==="Diterima"?"ok":""}">${safe(r.status)}</span></td>
+  </tr>`).join(""):'<tr><td colspan="4">Data tidak ditemukan.</td></tr>';
+}
+$("searchRegistration").addEventListener("input",renderRegistrations);
+
+async function loadNotifications(){
+ try{
+  const {data,error}=await db.from("admin_notifications")
+   .select("id,pesan,is_read,created_at")
+   .order("created_at",{ascending:false}).limit(30);
+  if(error) throw error;
+
+  const items=data||[];
+  const unread=items.filter(n=>!n.is_read).length;
+  $("notifBadge").textContent=unread>99?"99+":unread;
+  $("notifBadge").style.display=unread?"grid":"none";
+  $("totalNotif").textContent=unread;
+
+  $("notificationList").innerHTML=items.length?items.map(n=>`
+   <div class="notice-item ${n.is_read?"":"unread"}">
+    <div>${safe(n.pesan)}</div>
+    <small>${new Date(n.created_at).toLocaleString("id-ID")}</small>
+    ${n.is_read?"<small>Sudah dibaca</small>":`<button class="refresh" onclick="markRead(${Number(n.id)})">Tandai dibaca</button>`}
+   </div>`).join(""):'<div class="empty">Belum ada notifikasi baru.</div>';
+ }catch(error){
+  console.error(error);
+  $("notificationList").innerHTML='<div class="empty">Gagal memuat notifikasi.</div>';
+ }
+}
+
+async function markRead(id){
+ const {error}=await db.from("admin_notifications")
+  .update({is_read:true}).eq("id",id);
+ if(error){alert("Gagal memperbarui notifikasi.");return;}
+ await loadNotifications();
+}
+
+$("bellButton").addEventListener("click",()=>{
+ const panel=$("notificationPanel");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+});
+$("refreshNotif").addEventListener("click",loadNotifications);
+$("refreshDashboard").addEventListener("click",loadDashboard);
+
+async function loadQuota(){
+ const {data,error}=await db.from("kuota_lomba")
+  .select("id,lomba,kuota,aktif").order("lomba");
+ if(error){$("quotaList").textContent="Gagal memuat kuota.";return;}
+
+ $("quotaList").innerHTML=(data||[]).map(q=>`
+  <div style="padding:14px 0;border-bottom:1px solid #edf0f6">
+   <strong>${safe(q.lomba)}</strong>
+   <p>Kuota: ${q.kuota} · ${q.aktif?"Aktif":"Ditutup"}</p>
+   <label>Ubah kuota</label>
+   <input type="number" min="0" id="quota-${q.id}" value="${q.kuota}">
+   <label><input type="checkbox" id="active-${q.id}" ${q.aktif?"checked":""} style="width:auto"> Buka pendaftaran</label>
+   <button class="refresh" onclick="saveQuota(${Number(q.id)})">Simpan perubahan</button>
+  </div>`).join("");
+}
+
+async function saveQuota(id){
+ const kuota=Number($("quota-"+id).value);
+ const aktif=$("active-"+id).checked;
+ if(!Number.isInteger(kuota)||kuota<0){alert("Kuota harus angka 0 atau lebih.");return;}
+ const {error}=await db.from("kuota_lomba")
+  .update({kuota,aktif}).eq("id",id);
+ if(error){alert("Gagal menyimpan: "+error.message);return;}
+ alert("Kuota berhasil diperbarui.");
+ loadQuota();
+}
+
+async function loadActivity(){
+ const {data,error}=await db.from("admin_activity_logs")
+  .select("aktivitas,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error){$("activityList").textContent="Gagal memuat riwayat.";return;}
+ $("activityList").innerHTML=data.length?data.map(a=>`
+  <div class="notice-item">${safe(a.aktivitas)}
+   <small>${new Date(a.created_at).toLocaleString("id-ID")}</small>
+  </div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>';
+}
+
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",async()=>{
+  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=btn.dataset.page;
+  $("page-"+page).classList.add("active");
+  $("pageTitle").textContent=btn.textContent.trim();
+  $("notificationPanel").style.display="none";
+  if(page==="kuota") await loadQuota();
+  if(page==="riwayat") await loadActivity();
+ });
+});
+
+$("refreshQuota").addEventListener("click",loadQuota);
+
+// Pulihkan sesi jika halaman dimuat ulang
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  try{
+   currentUser=data.session.user;
+   await verifyAdmin(currentUser);
+   showDashboardDirect();
+  }catch(error){
+   await db.auth.signOut();
+   showLogin(error.message);
+  }
+ }
+})();
+
+// Perbarui notifikasi berkala
+setInterval(()=>{
+ if(currentUser && $("app").style.display==="block") loadNotifications();
+},20000);
+</script>
+</body>
+</html>
