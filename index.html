@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f4fa;color:#17233f}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 .hidden{display:none!important}
 button{cursor:pointer}
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 15%,#2455a5,transparent 35%),linear-gradient(135deg,#0b1430,#142d5d)}
@@ -18,8 +18,9 @@ button{cursor:pointer}
 .login-card h1{font-size:24px;margin:0 0 7px}
 .sub{font-size:12px;color:#8490a6;margin-bottom:25px}
 label{display:block;font-size:12px;font-weight:bold;margin:15px 0 7px}
-input,select{width:100%;padding:12px;border:1px solid #dce4f0;border-radius:10px;background:#fafcff}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-radius:10px;background:#fafcff}
 .primary{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(100deg,#1768e8,#7650df);color:white;font-weight:bold;margin-top:20px}
+.primary:disabled{opacity:.6;cursor:wait}
 .message{font-size:12px;color:#c03939;margin-top:12px}
 
 /* WELCOME */
@@ -103,6 +104,16 @@ th{color:#71809a;background:#f8faff}
 .cancel-btn{background:#edf0f6;color:#45536d}
 .search-box{margin-top:15px}
 .filter-row{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-top:12px}
+
+/* PENGUMUMAN */
+.announcement-form{display:grid;gap:12px;margin-top:18px}
+.announcement-form textarea{min-height:130px;resize:vertical}
+.announcement-card{border:1px solid #e8edf5;border-radius:12px;padding:16px;margin-top:12px}
+.announcement-card h4{margin:0 0 8px;font-size:15px}
+.announcement-card p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
+.danger-btn{background:#ffe5e8;color:#bd3341;border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold}
+
 @media(max-width:850px){
  .sidebar{width:65px;padding:18px 8px}
  .brand{font-size:0;text-align:center;padding:8px 0 25px}
@@ -219,11 +230,8 @@ th{color:#71809a;background:#f8faff}
      </select>
      <select id="competitionFilter">
       <option value="">Semua lomba</option>
-      <option>Free Fire</option>
-      <option>Mobile Legend</option>
-      <option>Efootball</option>
-      <option>Futsal</option>
-      <option>Design Poster</option>
+      <option>Free Fire</option><option>Mobile Legend</option>
+      <option>Efootball</option><option>Futsal</option><option>Design Poster</option>
      </select>
     </div>
     <div class="table-wrap">
@@ -244,7 +252,29 @@ th{color:#71809a;background:#f8faff}
   </section>
 
   <section class="page" id="page-pengumuman">
-   <div class="panel"><h3>Pengumuman</h3><p>Fitur pengumuman peserta akan kita bangun pada tahap berikutnya.</p></div>
+   <div class="panel">
+    <div class="panel-head"><h3 id="announcementFormTitle">Buat Pengumuman Baru</h3></div>
+    <form id="announcementForm" class="announcement-form">
+     <input type="hidden" id="announcementId">
+     <div>
+      <label>Judul Pengumuman</label>
+      <input id="announcementTitle" maxlength="150" placeholder="Contoh: Jadwal Pertandingan Class Meeting" required>
+     </div>
+     <div>
+      <label>Isi Pengumuman</label>
+      <textarea id="announcementBody" placeholder="Tuliskan informasi untuk peserta..." required></textarea>
+     </div>
+     <button class="primary" id="announcementSubmit" type="submit">TERBITKAN PENGUMUMAN</button>
+     <button class="refresh hidden" type="button" id="cancelAnnouncementEdit">Batal Edit</button>
+    </form>
+   </div>
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Daftar Pengumuman</h3>
+     <button class="refresh" id="refreshAnnouncements">↻ Muat ulang</button>
+    </div>
+    <div id="announcementList" class="empty">Memuat pengumuman...</div>
+   </div>
   </section>
 
   <section class="page" id="page-riwayat">
@@ -401,10 +431,6 @@ function renderRegistrations(){
   </tr>`).join(""):'<tr><td colspan="6">Data tidak ditemukan.</td></tr>';
  $("registrationCount").textContent=`Menampilkan ${filtered.length} dari ${registrations.length} pendaftaran.`;
 }
-$("searchRegistration").addEventListener("input",renderRegistrations);
-$("statusFilter").addEventListener("change",renderRegistrations);
-$("competitionFilter").addEventListener("change",renderRegistrations);
-$("refreshRegistrations").addEventListener("click",loadRegistrations);
 
 /* DETAIL PESERTA */
 async function openDetail(id){
@@ -436,7 +462,7 @@ async function openDetail(id){
   <div class="detail-item"><small>Anggota Cadangan (${reserves.length})</small>${memberHTML(reserves)}</div>
   <div class="detail-item">
    <small>Status Pendaftaran</small>
-   <select id="newStatus" class="status-select">
+   <select id="newStatus">
     <option value="Menunggu" ${r.status==="Menunggu"?"selected":""}>Menunggu</option>
     <option value="Diterima" ${r.status==="Diterima"?"selected":""}>Diterima</option>
     <option value="Ditolak" ${r.status==="Ditolak"?"selected":""}>Ditolak</option>
@@ -459,8 +485,7 @@ async function saveRegistrationStatus(){
  if(!selectedRegistration)return;
  const newStatus=$("newStatus").value;
  const oldStatus=selectedRegistration.status;
- const {error}=await db.from("pendaftaran")
-  .update({status:newStatus}).eq("id",selectedRegistration.id);
+ const {error}=await db.from("pendaftaran").update({status:newStatus}).eq("id",selectedRegistration.id);
  if(error){alert("Gagal mengubah status: "+error.message);return;}
  const {error:logError}=await db.from("admin_activity_logs").insert({
   user_id:currentUser.id,
@@ -510,7 +535,7 @@ $("refreshNotif").addEventListener("click",loadNotifications);
 /* KUOTA */
 async function loadQuota(){
  const {data,error}=await db.from("kuota_lomba").select("id,lomba,kuota,aktif").order("lomba");
- if(error){$("quotaList").textContent="Gagal memuat kuota.";return;}
+ if(error){$("quotaList").textContent="Gagal memuat kuota: "+error.message;return;}
  $("quotaList").innerHTML=(data||[]).map(q=>`
   <div style="padding:14px 0;border-bottom:1px solid #edf0f6">
    <strong>${safe(q.lomba)}</strong>
@@ -519,7 +544,7 @@ async function loadQuota(){
    <input type="number" min="0" id="quota-${q.id}" value="${q.kuota}">
    <label><input type="checkbox" id="active-${q.id}" ${q.aktif?"checked":""} style="width:auto"> Buka pendaftaran</label>
    <button class="refresh" onclick="saveQuota(${Number(q.id)})">Simpan perubahan</button>
-  </div>`).join("");
+  </div>`).join("")||'<div class="empty">Belum ada data kuota.</div>';
 }
 async function saveQuota(id){
  const kuota=Number($("quota-"+id).value);
@@ -531,9 +556,127 @@ async function saveQuota(id){
  loadQuota();
 }
 
+/* PENGUMUMAN */
+async function loadAnnouncements(){
+ const list=$("announcementList");
+ list.innerHTML='<div class="empty">Memuat pengumuman...</div>';
+
+ const {data,error}=await db.from("pengumuman")
+  .select("id,judul,isi,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error(error);
+  list.innerHTML='<div class="empty">Gagal memuat pengumuman: '+safe(error.message)+'</div>';
+  return;
+ }
+
+ list.innerHTML=data?.length?data.map(item=>`
+  <div class="announcement-card">
+   <h4>${safe(item.judul)}</h4>
+   <small style="color:#8490a6">${dateText(item.created_at)}</small>
+   <p>${safe(item.isi)}</p>
+   <div class="announcement-actions">
+    <button class="action-btn" onclick="editAnnouncement(${Number(item.id)})">Edit</button>
+    <button class="danger-btn" onclick="deleteAnnouncement(${Number(item.id)})">Hapus</button>
+   </div>
+  </div>
+ `).join(""):'<div class="empty">Belum ada pengumuman.</div>';
+}
+
+$("announcementForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const id=$("announcementId").value;
+ const judul=$("announcementTitle").value.trim();
+ const isi=$("announcementBody").value.trim();
+
+ if(!judul||!isi){
+  alert("Judul dan isi pengumuman wajib diisi.");
+  return;
+ }
+
+ const button=$("announcementSubmit");
+ button.disabled=true;
+ button.textContent="MENYIMPAN...";
+
+ try{
+  let result;
+
+  if(id){
+   result=await db.from("pengumuman").update({judul,isi}).eq("id",id);
+  }else{
+   result=await db.from("pengumuman").insert({
+    judul,isi,dibuat_oleh:currentUser.id
+   });
+  }
+
+  if(result.error)throw result.error;
+
+  const {error:logError}=await db.from("admin_activity_logs").insert({
+   user_id:currentUser.id,
+   aktivitas:id?"Mengedit pengumuman: "+judul:"Menerbitkan pengumuman: "+judul
+  });
+  if(logError)console.error("Log aktivitas gagal:",logError);
+
+  alert(id?"Pengumuman berhasil diperbarui.":"Pengumuman berhasil diterbitkan.");
+  resetAnnouncementForm();
+  await loadAnnouncements();
+
+ }catch(error){
+  alert("Gagal menyimpan pengumuman: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent=$("announcementId").value?"SIMPAN PERUBAHAN":"TERBITKAN PENGUMUMAN";
+ }
+});
+
+async function editAnnouncement(id){
+ const {data,error}=await db.from("pengumuman")
+  .select("id,judul,isi").eq("id",id).single();
+
+ if(error){
+  alert("Gagal mengambil pengumuman: "+error.message);
+  return;
+ }
+
+ $("announcementId").value=data.id;
+ $("announcementTitle").value=data.judul;
+ $("announcementBody").value=data.isi;
+ $("announcementFormTitle").textContent="Edit Pengumuman";
+ $("announcementSubmit").textContent="SIMPAN PERUBAHAN";
+ $("cancelAnnouncementEdit").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteAnnouncement(id){
+ if(!confirm("Yakin ingin menghapus pengumuman ini?"))return;
+
+ const {error}=await db.from("pengumuman").delete().eq("id",id);
+ if(error){
+  alert("Gagal menghapus: "+error.message);
+  return;
+ }
+
+ alert("Pengumuman berhasil dihapus.");
+ await loadAnnouncements();
+}
+
+function resetAnnouncementForm(){
+ $("announcementForm").reset();
+ $("announcementId").value="";
+ $("announcementFormTitle").textContent="Buat Pengumuman Baru";
+ $("announcementSubmit").textContent="TERBITKAN PENGUMUMAN";
+ $("cancelAnnouncementEdit").classList.add("hidden");
+}
+$("cancelAnnouncementEdit").addEventListener("click",resetAnnouncementForm);
+$("refreshAnnouncements").addEventListener("click",loadAnnouncements);
+
 /* RIWAYAT */
 async function loadActivity(){
- const {data,error}=await db.from("admin_activity_logs").select("aktivitas,created_at").order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await db.from("admin_activity_logs")
+  .select("aktivitas,created_at")
+  .order("created_at",{ascending:false}).limit(30);
  if(error){$("activityList").textContent="Gagal memuat riwayat.";return;}
  $("activityList").innerHTML=data?.length?data.map(a=>`
   <div class="notice-item">${safe(a.aktivitas)}<small>${dateText(a.created_at)}</small></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>';
@@ -549,13 +692,19 @@ document.querySelectorAll(".nav").forEach(btn=>{
   $("page-"+page).classList.add("active");
   $("pageTitle").textContent=btn.textContent.trim();
   $("notificationPanel").style.display="none";
+
   if(page==="pendaftar")await loadRegistrations();
   if(page==="kuota")await loadQuota();
+  if(page==="pengumuman")await loadAnnouncements();
   if(page==="riwayat")await loadActivity();
  });
 });
 $("refreshDashboard").addEventListener("click",loadDashboard);
 $("refreshQuota").addEventListener("click",loadQuota);
+$("searchRegistration").addEventListener("input",renderRegistrations);
+$("statusFilter").addEventListener("change",renderRegistrations);
+$("competitionFilter").addEventListener("change",renderRegistrations);
+$("refreshRegistrations").addEventListener("click",loadRegistrations);
 
 /* PULIHKAN SESI */
 (async()=>{
