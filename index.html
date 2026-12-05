@@ -10,41 +10,40 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f4fa;color:#17233f}
 button,input,select,textarea{font:inherit}
-.hidden{display:none!important}
 button{cursor:pointer}
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 15%,#2455a5,transparent 35%),linear-gradient(135deg,#0b1430,#142d5d)}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1430,#142d5d)}
 .login-card{background:white;width:100%;max-width:390px;padding:30px;border-radius:22px;box-shadow:0 20px 60px #0004}
 .logo{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#1768e8,#8050df);display:grid;place-items:center;color:white;font-size:23px;font-weight:900;margin-bottom:20px}
 .login-card h1{font-size:24px;margin:0 0 7px}
 .sub{font-size:12px;color:#8490a6;margin-bottom:25px}
 label{display:block;font-size:12px;font-weight:bold;margin:15px 0 7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-radius:10px;background:#fafcff}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-radius:10px;background:#fafcff;color:#17233f}
 .primary{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(100deg,#1768e8,#7650df);color:white;font-weight:bold;margin-top:20px}
-.primary:disabled{opacity:.6;cursor:wait}
+.primary:disabled{opacity:.6}
 .message{font-size:12px;color:#c03939;margin-top:12px}
 
 /* WELCOME */
 #welcomeScreen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:white;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#245cb1 0,transparent 40%),linear-gradient(135deg,#09132e,#142d5d,#30236f)}
 .welcome-content{position:relative;z-index:2;max-width:480px}
-.welcome-logo{width:95px;height:95px;margin:0 auto 27px;display:grid;place-items:center;border-radius:28px;font-size:34px;font-weight:1000;background:linear-gradient(135deg,#258bff,#8b57f3);box-shadow:0 0 45px #48aaff80;animation:logoIn .8s cubic-bezier(.2,1.5,.5,1) both}
-.welcome-title{font-size:clamp(30px,8vw,46px);font-weight:1000;letter-spacing:1px;margin:0;animation:fadeUp .8s .4s both}
+.welcome-logo{width:95px;height:95px;margin:0 auto 27px;display:grid;place-items:center;border-radius:28px;font-size:34px;font-weight:1000;background:linear-gradient(135deg,#258bff,#8b57f3);box-shadow:0 0 45px #48aaff80;animation:logoIn .8s both}
+.welcome-title{font-size:clamp(30px,8vw,46px);font-weight:1000;margin:0;animation:fadeUp .8s .3s both}
 .welcome-title span{color:#54ddff}
-.welcome-sub{color:#d1e5ff;font-size:13px;line-height:1.7;margin-top:13px;animation:fadeUp .8s .8s both}
-.welcome-hand{font-size:38px;margin:18px 0 10px;animation:wave 1s 1.1s ease-in-out both}
-.welcome-loading{color:#a9d8ff;font-size:11px;letter-spacing:2px;margin-top:24px;animation:fadeUp .8s 1.3s both}
+.welcome-sub{color:#d1e5ff;font-size:13px;line-height:1.7;margin-top:13px}
+.welcome-hand{font-size:38px;margin:18px 0}
+.welcome-loading{color:#a9d8ff;font-size:11px;letter-spacing:2px;margin-top:24px}
 .progress{width:210px;height:5px;background:#ffffff24;border-radius:10px;margin:13px auto;overflow:hidden}
-.progress span{display:block;height:100%;width:0;background:#55ddff;border-radius:10px;animation:progress 2.5s 1.3s forwards}
-.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#8ceaff;box-shadow:0 0 18px #8ceaff;animation:float 3s infinite ease-in-out}
-.s1{left:15%;top:25%}.s2{right:17%;top:30%;animation-delay:.7s}.s3{left:25%;bottom:22%;animation-delay:1.2s}.s4{right:23%;bottom:20%;animation-delay:.4s}
-@keyframes logoIn{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
-@keyframes wave{0%{transform:scale(.5) rotate(-15deg);opacity:0}60%{transform:scale(1.2) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.progress span{display:block;height:100%;width:0;background:#55ddff;animation:progress 2.5s 1s forwards}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#8ceaff;box-shadow:0 0 18px #8ceaff;animation:float 3s infinite}
+.s1{left:15%;top:25%}.s2{right:17%;top:30%}.s3{left:25%;bottom:22%}.s4{right:23%;bottom:20%}
+@keyframes logoIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes progress{to{width:100%}}
 @keyframes float{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-25px);opacity:1}}
 
 /* LAYOUT */
 #app{display:none}
-.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:#101a38;color:white;padding:23px 16px;overflow-y:auto}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:#101a38;color:white;padding:23px 16px;overflow-y:auto;z-index:10}
 .brand{font-size:17px;font-weight:900;padding:7px 10px 28px}
 .brand span{color:#52d8ff}
 .nav-label{font-size:10px;color:#8495b8;letter-spacing:2px;padding:12px 10px}
@@ -74,7 +73,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dce4f0;border-ra
 table{width:100%;border-collapse:collapse;margin-top:15px;font-size:12px;min-width:620px}
 th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f6}
 th{color:#71809a;background:#f8faff}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d7;color:#986400;font-size:10px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d7;color:#986400;font-size:10px;white-space:nowrap}
 .status.ok{background:#dcf8e9;color:#16834e}
 .status.no{background:#ffe5e8;color:#bd3341}
 .empty{font-size:12px;color:#8490a6;padding:20px 0}
@@ -86,11 +85,9 @@ th{color:#71809a;background:#f8faff}
 .notice-item{padding:13px 0;border-bottom:1px solid #edf0f6;font-size:12px}
 .notice-item small{display:block;color:#8490a6;margin-top:5px}
 .notice-item.unread{font-weight:bold}
-
-/* DETAIL MODAL */
 .modal{position:fixed;inset:0;background:#101a3880;z-index:200;display:none;place-items:center;padding:15px}
 .modal.show{display:grid}
-.modal-card{background:white;width:100%;max-width:580px;max-height:88vh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0003}
+.modal-card{background:white;width:100%;max-width:580px;max-height:88vh;overflow:auto;border-radius:18px;padding:22px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
 .modal-head h2{font-size:19px;margin:0}
 .close-modal{border:0;background:#f0f2f8;border-radius:9px;padding:9px 13px}
@@ -104,8 +101,6 @@ th{color:#71809a;background:#f8faff}
 .cancel-btn{background:#edf0f6;color:#45536d}
 .search-box{margin-top:15px}
 .filter-row{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-top:12px}
-
-/* PENGUMUMAN */
 .announcement-form{display:grid;gap:12px;margin-top:18px}
 .announcement-form textarea{min-height:130px;resize:vertical}
 .announcement-card{border:1px solid #e8edf5;border-radius:12px;padding:16px;margin-top:12px}
@@ -114,6 +109,20 @@ th{color:#71809a;background:#f8faff}
 .announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
 .danger-btn{background:#ffe5e8;color:#bd3341;border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold}
 
+/* KARTU PENDAFTAR HP */
+@media(max-width:650px){
+ #page-pendaftar .table-wrap{overflow:visible}
+ #page-pendaftar table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 12px}
+ #page-pendaftar thead{display:none}
+ #page-pendaftar tbody{display:block;width:100%}
+ #page-pendaftar tbody tr{display:block;background:#fff;border:1px solid #e4eaf3;border-radius:13px;padding:10px 13px;margin-bottom:12px;box-shadow:0 3px 12px #17233f0b}
+ #page-pendaftar tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f6;overflow-wrap:anywhere;min-width:0}
+ #page-pendaftar tbody td:last-child{border-bottom:0}
+ #page-pendaftar tbody td::before{content:attr(data-label);color:#8490a6;font-weight:bold;flex:0 0 105px}
+ #page-pendaftar tbody td[colspan]{display:block;text-align:center}
+ #page-pendaftar tbody td[colspan]::before{content:none}
+ #page-pendaftar .action-btn{padding:10px 17px}
+}
 @media(max-width:850px){
  .sidebar{width:65px;padding:18px 8px}
  .brand{font-size:0;text-align:center;padding:8px 0 25px}
@@ -256,23 +265,14 @@ th{color:#71809a;background:#f8faff}
     <div class="panel-head"><h3 id="announcementFormTitle">Buat Pengumuman Baru</h3></div>
     <form id="announcementForm" class="announcement-form">
      <input type="hidden" id="announcementId">
-     <div>
-      <label>Judul Pengumuman</label>
-      <input id="announcementTitle" maxlength="150" placeholder="Contoh: Jadwal Pertandingan Class Meeting" required>
-     </div>
-     <div>
-      <label>Isi Pengumuman</label>
-      <textarea id="announcementBody" placeholder="Tuliskan informasi untuk peserta..." required></textarea>
-     </div>
+     <div><label>Judul Pengumuman</label><input id="announcementTitle" maxlength="150" placeholder="Contoh: Jadwal Pertandingan Class Meeting" required></div>
+     <div><label>Isi Pengumuman</label><textarea id="announcementBody" placeholder="Tuliskan informasi untuk peserta..." required></textarea></div>
      <button class="primary" id="announcementSubmit" type="submit">TERBITKAN PENGUMUMAN</button>
      <button class="refresh hidden" type="button" id="cancelAnnouncementEdit">Batal Edit</button>
     </form>
    </div>
    <div class="panel">
-    <div class="panel-head">
-     <h3>Daftar Pengumuman</h3>
-     <button class="refresh" id="refreshAnnouncements">↻ Muat ulang</button>
-    </div>
+    <div class="panel-head"><h3>Daftar Pengumuman</h3><button class="refresh" id="refreshAnnouncements">↻ Muat ulang</button></div>
     <div id="announcementList" class="empty">Memuat pengumuman...</div>
    </div>
   </section>
@@ -307,7 +307,7 @@ function safe(value){
 function dateText(value){
  if(!value)return "-";
  const d=new Date(value);
- return isNaN(d)? "-":d.toLocaleString("id-ID");
+ return isNaN(d)? "-":d.toLocaleString("id-ID",{timeZone:"Asia/Makassar"});
 }
 function statusClass(status){
  if(status==="Diterima")return "ok";
@@ -422,12 +422,12 @@ function renderRegistrations(){
  });
  $("registrationRows").innerHTML=filtered.length?filtered.map(r=>`
   <tr>
-   <td>${safe(r.kode_pendaftaran||"-")}</td>
-   <td>${safe(r.nama)}</td>
-   <td>${safe(r.nama_tim||"-")}</td>
-   <td>${safe(r.lomba)}</td>
-   <td><span class="status ${statusClass(r.status)}">${safe(r.status)}</span></td>
-   <td><button class="action-btn" onclick="openDetail(${Number(r.id)})">Detail</button></td>
+   <td data-label="Kode">${safe(r.kode_pendaftaran||"-")}</td>
+   <td data-label="Nama / Kapten">${safe(r.nama)}</td>
+   <td data-label="Nama Tim">${safe(r.nama_tim||"-")}</td>
+   <td data-label="Lomba">${safe(r.lomba)}</td>
+   <td data-label="Status"><span class="status ${statusClass(r.status)}">${safe(r.status)}</span></td>
+   <td data-label="Aksi"><button class="action-btn" onclick="openDetail(${Number(r.id)})">LIHAT DETAIL</button></td>
   </tr>`).join(""):'<tr><td colspan="6">Data tidak ditemukan.</td></tr>';
  $("registrationCount").textContent=`Menampilkan ${filtered.length} dari ${registrations.length} pendaftaran.`;
 }
@@ -460,8 +460,7 @@ async function openDetail(id){
   <div class="detail-item"><small>Tanggal Pendaftaran</small><strong>${dateText(r.created_at)}</strong></div>
   <div class="detail-item"><small>Anggota Inti (${core.length})</small>${memberHTML(core)}</div>
   <div class="detail-item"><small>Anggota Cadangan (${reserves.length})</small>${memberHTML(reserves)}</div>
-  <div class="detail-item">
-   <small>Status Pendaftaran</small>
+  <div class="detail-item"><small>Status Pendaftaran</small>
    <select id="newStatus">
     <option value="Menunggu" ${r.status==="Menunggu"?"selected":""}>Menunggu</option>
     <option value="Diterima" ${r.status==="Diterima"?"selected":""}>Diterima</option>
@@ -478,15 +477,13 @@ function closeDetail(){
  selectedRegistration=null;
 }
 $("closeDetail").addEventListener("click",closeDetail);
-$("detailModal").addEventListener("click",e=>{
- if(e.target===$("detailModal"))closeDetail();
-});
+$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetail()});
 async function saveRegistrationStatus(){
  if(!selectedRegistration)return;
  const newStatus=$("newStatus").value;
  const oldStatus=selectedRegistration.status;
  const {error}=await db.from("pendaftaran").update({status:newStatus}).eq("id",selectedRegistration.id);
- if(error){alert("Gagal mengubah status: "+error.message);return;}
+ if(error){alert("Gagal mengubah status: "+error.message);return}
  const {error:logError}=await db.from("admin_activity_logs").insert({
   user_id:currentUser.id,
   aktivitas:`Mengubah status pendaftaran ${selectedRegistration.kode_pendaftaran||selectedRegistration.nama} dari ${oldStatus} menjadi ${newStatus}`
@@ -512,8 +509,7 @@ async function loadNotifications(){
   $("totalNotif").textContent=unread;
   $("notificationList").innerHTML=items.length?items.map(n=>`
    <div class="notice-item ${n.is_read?"":"unread"}">
-    <div>${safe(n.pesan)}</div>
-    <small>${dateText(n.created_at)}</small>
+    <div>${safe(n.pesan)}</div><small>${dateText(n.created_at)}</small>
     ${n.is_read?"<small>Sudah dibaca</small>":`<button class="refresh" onclick="markRead(${Number(n.id)})">Tandai dibaca</button>`}
    </div>`).join(""):'<div class="empty">Belum ada notifikasi baru.</div>';
  }catch(error){
@@ -523,7 +519,7 @@ async function loadNotifications(){
 }
 async function markRead(id){
  const {error}=await db.from("admin_notifications").update({is_read:true}).eq("id",id);
- if(error){alert("Gagal memperbarui notifikasi.");return;}
+ if(error){alert("Gagal memperbarui notifikasi.");return}
  await loadNotifications();
 }
 $("bellButton").addEventListener("click",()=>{
@@ -535,7 +531,7 @@ $("refreshNotif").addEventListener("click",loadNotifications);
 /* KUOTA */
 async function loadQuota(){
  const {data,error}=await db.from("kuota_lomba").select("id,lomba,kuota,aktif").order("lomba");
- if(error){$("quotaList").textContent="Gagal memuat kuota: "+error.message;return;}
+ if(error){$("quotaList").textContent="Gagal memuat kuota: "+error.message;return}
  $("quotaList").innerHTML=(data||[]).map(q=>`
   <div style="padding:14px 0;border-bottom:1px solid #edf0f6">
    <strong>${safe(q.lomba)}</strong>
@@ -549,9 +545,9 @@ async function loadQuota(){
 async function saveQuota(id){
  const kuota=Number($("quota-"+id).value);
  const aktif=$("active-"+id).checked;
- if(!Number.isInteger(kuota)||kuota<0){alert("Kuota harus angka 0 atau lebih.");return;}
+ if(!Number.isInteger(kuota)||kuota<0){alert("Kuota harus angka 0 atau lebih.");return}
  const {error}=await db.from("kuota_lomba").update({kuota,aktif}).eq("id",id);
- if(error){alert("Gagal menyimpan: "+error.message);return;}
+ if(error){alert("Gagal menyimpan: "+error.message);return}
  alert("Kuota berhasil diperbarui.");
  loadQuota();
 }
@@ -560,17 +556,13 @@ async function saveQuota(id){
 async function loadAnnouncements(){
  const list=$("announcementList");
  list.innerHTML='<div class="empty">Memuat pengumuman...</div>';
-
  const {data,error}=await db.from("pengumuman")
-  .select("id,judul,isi,created_at")
-  .order("created_at",{ascending:false});
-
+  .select("id,judul,isi,created_at").order("created_at",{ascending:false});
  if(error){
   console.error(error);
   list.innerHTML='<div class="empty">Gagal memuat pengumuman: '+safe(error.message)+'</div>';
   return;
  }
-
  list.innerHTML=data?.length?data.map(item=>`
   <div class="announcement-card">
    <h4>${safe(item.judul)}</h4>
@@ -580,49 +572,30 @@ async function loadAnnouncements(){
     <button class="action-btn" onclick="editAnnouncement(${Number(item.id)})">Edit</button>
     <button class="danger-btn" onclick="deleteAnnouncement(${Number(item.id)})">Hapus</button>
    </div>
-  </div>
- `).join(""):'<div class="empty">Belum ada pengumuman.</div>';
+  </div>`).join(""):'<div class="empty">Belum ada pengumuman.</div>';
 }
-
 $("announcementForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  const id=$("announcementId").value;
  const judul=$("announcementTitle").value.trim();
  const isi=$("announcementBody").value.trim();
-
- if(!judul||!isi){
-  alert("Judul dan isi pengumuman wajib diisi.");
-  return;
- }
-
+ if(!judul||!isi){alert("Judul dan isi pengumuman wajib diisi.");return}
  const button=$("announcementSubmit");
  button.disabled=true;
  button.textContent="MENYIMPAN...";
-
  try{
   let result;
-
-  if(id){
-   result=await db.from("pengumuman").update({judul,isi}).eq("id",id);
-  }else{
-   result=await db.from("pengumuman").insert({
-    judul,isi,dibuat_oleh:currentUser.id
-   });
-  }
-
+  if(id)result=await db.from("pengumuman").update({judul,isi}).eq("id",id);
+  else result=await db.from("pengumuman").insert({judul,isi,dibuat_oleh:currentUser.id});
   if(result.error)throw result.error;
-
   const {error:logError}=await db.from("admin_activity_logs").insert({
    user_id:currentUser.id,
    aktivitas:id?"Mengedit pengumuman: "+judul:"Menerbitkan pengumuman: "+judul
   });
   if(logError)console.error("Log aktivitas gagal:",logError);
-
   alert(id?"Pengumuman berhasil diperbarui.":"Pengumuman berhasil diterbitkan.");
   resetAnnouncementForm();
   await loadAnnouncements();
-
  }catch(error){
   alert("Gagal menyimpan pengumuman: "+error.message);
  }finally{
@@ -630,16 +603,9 @@ $("announcementForm").addEventListener("submit",async e=>{
   button.textContent=$("announcementId").value?"SIMPAN PERUBAHAN":"TERBITKAN PENGUMUMAN";
  }
 });
-
 async function editAnnouncement(id){
- const {data,error}=await db.from("pengumuman")
-  .select("id,judul,isi").eq("id",id).single();
-
- if(error){
-  alert("Gagal mengambil pengumuman: "+error.message);
-  return;
- }
-
+ const {data,error}=await db.from("pengumuman").select("id,judul,isi").eq("id",id).single();
+ if(error){alert("Gagal mengambil pengumuman: "+error.message);return}
  $("announcementId").value=data.id;
  $("announcementTitle").value=data.judul;
  $("announcementBody").value=data.isi;
@@ -648,20 +614,13 @@ async function editAnnouncement(id){
  $("cancelAnnouncementEdit").classList.remove("hidden");
  window.scrollTo({top:0,behavior:"smooth"});
 }
-
 async function deleteAnnouncement(id){
  if(!confirm("Yakin ingin menghapus pengumuman ini?"))return;
-
  const {error}=await db.from("pengumuman").delete().eq("id",id);
- if(error){
-  alert("Gagal menghapus: "+error.message);
-  return;
- }
-
+ if(error){alert("Gagal menghapus: "+error.message);return}
  alert("Pengumuman berhasil dihapus.");
  await loadAnnouncements();
 }
-
 function resetAnnouncementForm(){
  $("announcementForm").reset();
  $("announcementId").value="";
@@ -675,9 +634,8 @@ $("refreshAnnouncements").addEventListener("click",loadAnnouncements);
 /* RIWAYAT */
 async function loadActivity(){
  const {data,error}=await db.from("admin_activity_logs")
-  .select("aktivitas,created_at")
-  .order("created_at",{ascending:false}).limit(30);
- if(error){$("activityList").textContent="Gagal memuat riwayat.";return;}
+  .select("aktivitas,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error){$("activityList").textContent="Gagal memuat riwayat.";return}
  $("activityList").innerHTML=data?.length?data.map(a=>`
   <div class="notice-item">${safe(a.aktivitas)}<small>${dateText(a.created_at)}</small></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>';
 }
@@ -692,7 +650,6 @@ document.querySelectorAll(".nav").forEach(btn=>{
   $("page-"+page).classList.add("active");
   $("pageTitle").textContent=btn.textContent.trim();
   $("notificationPanel").style.display="none";
-
   if(page==="pendaftar")await loadRegistrations();
   if(page==="kuota")await loadQuota();
   if(page==="pengumuman")await loadAnnouncements();
