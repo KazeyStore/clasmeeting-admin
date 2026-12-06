@@ -104,6 +104,10 @@ th{color:#71809a;background:#f8faff}
 .announcement-card h4{margin:0 0 8px;font-size:15px}
 .announcement-card p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
+.quota-card{padding:16px 0;border-bottom:1px solid #edf0f6}
+.quota-status{padding:12px;background:#f5f8ff;border-radius:10px;margin-top:12px}
+.quota-status small{display:block;color:#8490a6;font-size:11px;line-height:1.5}
+.quota-save{margin-top:13px}
 @media(max-width:650px){
  #page-pendaftar .table-wrap{overflow:visible}
  #page-pendaftar table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 12px}
@@ -228,8 +232,10 @@ th{color:#71809a;background:#f8faff}
       <option value="Diterima">Diterima</option><option value="Ditolak">Ditolak</option>
      </select>
      <select id="competitionFilter">
-      <option value="">Semua lomba</option><option>Free Fire</option><option>Mobile Legend</option>
-      <option>Efootball</option><option>Futsal</option><option>Design Poster</option>
+      <option value="">Semua lomba</option>
+      <option>Free Fire</option><option>Mobile Legend</option>
+      <option>Efootball</option><option>Futsal</option>
+      <option>Design Poster</option><option>Badminton</option>
      </select>
     </div>
     <div class="table-wrap">
@@ -244,7 +250,10 @@ th{color:#71809a;background:#f8faff}
 
   <section class="page" id="page-kuota">
    <div class="panel">
-    <div class="panel-head"><h3>Pengaturan Kuota Lomba</h3><button class="refresh" id="refreshQuota">Muat ulang</button></div>
+    <div class="panel-head"><h3>Pengaturan Kuota dan Pendaftaran</h3><button class="refresh" id="refreshQuota">Muat ulang</button></div>
+    <p style="font-size:12px;color:#8490a6;line-height:1.6">
+     Atur jumlah kuota, status kuota, dan buka/tutup pendaftaran untuk setiap lomba secara terpisah.
+    </p>
     <div id="quotaList" class="empty">Memuat kuota...</div>
    </div>
   </section>
@@ -489,26 +498,15 @@ async function saveRegistrationStatus(){
 /* HAPUS PENDAFTARAN */
 async function deleteRegistration(){
  if(!selectedRegistration)return;
-
  const kode=selectedRegistration.kode_pendaftaran||selectedRegistration.nama;
- const yakin=confirm(
-  "PERINGATAN!\n\nYakin ingin menghapus pendaftaran "+kode+
-  "?\n\nData anggota tim juga akan ikut dihapus. Tindakan ini tidak dapat dibatalkan."
- );
-
+ const yakin=confirm("PERINGATAN!\n\nYakin ingin menghapus pendaftaran "+kode+"?\n\nData anggota tim juga akan ikut dihapus. Tindakan ini tidak dapat dibatalkan.");
  if(!yakin)return;
-
  const button=document.querySelector("#detailContent .danger-btn");
  if(button){button.disabled=true;button.textContent="MENGHAPUS...";}
-
  try{
-  const {data,error}=await db.rpc("admin_delete_registration",{
-   p_id:selectedRegistration.id
-  });
-
+  const {data,error}=await db.rpc("admin_delete_registration",{p_id:selectedRegistration.id});
   if(error)throw error;
   if(data&&data.berhasil===false)throw new Error(data.pesan||"Penghapusan gagal.");
-
   alert("Pendaftaran "+kode+" berhasil dihapus.");
   closeDetail();
   await loadRegistrations();
@@ -554,28 +552,118 @@ $("bellButton").addEventListener("click",()=>{
 });
 $("refreshNotif").addEventListener("click",loadNotifications);
 
-/* KUOTA */
+/* PENGATURAN KUOTA DAN BUKA/TUTUP PENDAFTARAN */
 async function loadQuota(){
- const {data,error}=await db.from("kuota_lomba").select("id,lomba,kuota,aktif").order("lomba");
- if(error){$("quotaList").textContent="Gagal memuat kuota: "+error.message;return}
+ $("quotaList").innerHTML='<div class="empty">Memuat pengaturan lomba...</div>';
+
+ const {data,error}=await db.from("kuota_lomba")
+  .select("id,lomba,kuota,aktif,pendaftaran_dibuka")
+  .order("lomba");
+
+ if(error){
+  $("quotaList").textContent="Gagal memuat kuota: "+error.message;
+  return;
+ }
+
  $("quotaList").innerHTML=(data||[]).map(q=>`
-  <div style="padding:14px 0;border-bottom:1px solid #edf0f6">
-   <strong>${safe(q.lomba)}</strong>
-   <p>Kuota: ${q.kuota} · ${q.aktif?"Aktif":"Ditutup"}</p>
-   <label>Ubah kuota</label>
-   <input type="number" min="0" id="quota-${q.id}" value="${q.kuota}">
-   <label><input type="checkbox" id="active-${q.id}" ${q.aktif?"checked":""} style="width:auto"> Buka pendaftaran</label>
-   <button class="refresh" onclick="saveQuota(${Number(q.id)})">Simpan perubahan</button>
-  </div>`).join("")||'<div class="empty">Belum ada data kuota.</div>';
+  <div class="quota-card">
+   <strong style="font-size:14px">${safe(q.lomba)}</strong>
+
+   <p style="font-size:12px;color:#8490a6;margin:8px 0">
+    Kuota saat ini: ${Number(q.kuota)||0}
+   </p>
+
+   <label>Ubah jumlah kuota</label>
+   <input type="number" min="0" id="quota-${q.id}" value="${Number(q.kuota)||0}">
+
+   <label>
+    <input type="checkbox" id="active-${q.id}" ${q.aktif?"checked":""} style="width:auto">
+    Status kuota aktif
+   </label>
+
+   <div class="quota-status">
+    <strong style="font-size:12px">Status Pendaftaran</strong>
+    <label style="margin-top:10px">
+     <input type="checkbox" id="registration-${q.id}" ${q.pendaftaran_dibuka?"checked":""} style="width:auto">
+     ${q.pendaftaran_dibuka?"Pendaftaran DIBUKA":"Pendaftaran DITUTUP"}
+    </label>
+    <small>
+     Jika dimatikan, peserta tidak dapat mendaftar pada lomba ini meskipun kuota masih tersedia.
+    </small>
+   </div>
+
+   <button class="refresh quota-save" onclick="saveQuota(${Number(q.id)})">
+    SIMPAN PERUBAHAN
+   </button>
+  </div>
+ `).join("")||'<div class="empty">Belum ada data kuota.</div>';
+
+ (data||[]).forEach(q=>{
+  const checkbox=$("registration-"+q.id);
+  if(checkbox){
+   checkbox.addEventListener("change",()=>{
+    const label=checkbox.parentElement;
+    label.lastChild.textContent=checkbox.checked
+     ?" Pendaftaran DIBUKA"
+     :" Pendaftaran DITUTUP";
+   });
+  }
+ });
 }
+
 async function saveQuota(id){
  const kuota=Number($("quota-"+id).value);
  const aktif=$("active-"+id).checked;
- if(!Number.isInteger(kuota)||kuota<0){alert("Kuota harus angka 0 atau lebih.");return}
- const {error}=await db.from("kuota_lomba").update({kuota,aktif}).eq("id",id);
- if(error){alert("Gagal menyimpan: "+error.message);return}
- alert("Kuota berhasil diperbarui.");
- loadQuota();
+ const pendaftaran_dibuka=$("registration-"+id).checked;
+
+ if(!Number.isInteger(kuota)||kuota<0){
+  alert("Kuota harus angka 0 atau lebih.");
+  return;
+ }
+
+ const {data:oldData,error:readError}=await db
+  .from("kuota_lomba")
+  .select("lomba,kuota,aktif,pendaftaran_dibuka")
+  .eq("id",id)
+  .single();
+
+ if(readError){
+  alert("Gagal membaca data lomba: "+readError.message);
+  return;
+ }
+
+ const {error}=await db.from("kuota_lomba")
+  .update({kuota,aktif,pendaftaran_dibuka})
+  .eq("id",id);
+
+ if(error){
+  alert("Gagal menyimpan: "+error.message);
+  return;
+ }
+
+ const perubahan=[];
+ if(oldData.pendaftaran_dibuka!==pendaftaran_dibuka){
+  perubahan.push(pendaftaran_dibuka
+   ?"Membuka pendaftaran "+oldData.lomba
+   :"Menutup pendaftaran "+oldData.lomba);
+ }
+ if(Number(oldData.kuota)!==kuota){
+  perubahan.push("Mengubah kuota "+oldData.lomba+" menjadi "+kuota);
+ }
+ if(oldData.aktif!==aktif){
+  perubahan.push("Mengubah status kuota "+oldData.lomba);
+ }
+
+ if(perubahan.length){
+  const {error:logError}=await db.from("admin_activity_logs").insert({
+   user_id:currentUser.id,
+   aktivitas:perubahan.join("; ")
+  });
+  if(logError)console.error("Log aktivitas gagal:",logError);
+ }
+
+ alert("Pengaturan "+oldData.lomba+" berhasil diperbarui.");
+ await loadQuota();
 }
 
 /* PENGUMUMAN */
